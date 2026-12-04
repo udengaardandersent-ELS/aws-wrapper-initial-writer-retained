@@ -1,0 +1,23 @@
+name: reproduce
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wrapper: ["4.4.0", "4.5.0", "4.6.0", "4.7.0"]
+    name: wrapper ${{ matrix.wrapper }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # A failing job means the defect is present in that release.
+      - run: mvn -B -Dwrapper.version=${{ matrix.wrapper }} test
